@@ -33,4 +33,17 @@ public record Veiculo(
                 null
         );
     }
+
+    public Veiculo comStatus(StatusVeiculo novoStatus) {
+        return new Veiculo(
+                id,
+                placa,
+                modelo,
+                marca,
+                capacidadeCarga,
+                novoStatus,
+                dataCriacao,
+                dataAtualizacao
+        );
+    }
 }

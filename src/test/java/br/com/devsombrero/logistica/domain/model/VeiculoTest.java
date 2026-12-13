@@ -33,4 +33,16 @@ class VeiculoTest {
         );
         assertThat(StatusVeiculo.valueOf("MANUTENCAO")).isEqualTo(StatusVeiculo.MANUTENCAO);
     }
+
+    @Test
+    void comStatusDeveAlterarApenasStatus() {
+        Veiculo veiculo = br.com.devsombrero.logistica.support.VeiculoFixture.veiculoSalvo();
+
+        Veiculo emUso = veiculo.comStatus(StatusVeiculo.EM_USO);
+
+        assertThat(emUso.status()).isEqualTo(StatusVeiculo.EM_USO);
+        assertThat(emUso.id()).isEqualTo(veiculo.id());
+        assertThat(emUso.placa()).isEqualTo(veiculo.placa());
+        assertThat(emUso.dataCriacao()).isEqualTo(veiculo.dataCriacao());
+    }
 }
