@@ -3,6 +3,7 @@ package br.com.devsombrero.logistica.application.usecase.entrega;
 import br.com.devsombrero.logistica.application.port.in.entrega.IniciarEntregaInputPort;
 import br.com.devsombrero.logistica.application.port.out.entrega.EntregaPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.logger.LoggerOutputPort;
+import br.com.devsombrero.logistica.application.port.out.pedido.PedidoPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.veiculo.VeiculoPersistenceOutputPort;
 import br.com.devsombrero.logistica.domain.dto.RetornoEntrega;
 import br.com.devsombrero.logistica.domain.enumerator.StatusVeiculo;
@@ -10,6 +11,7 @@ import br.com.devsombrero.logistica.domain.exception.EntidadeNotFoundException;
 import br.com.devsombrero.logistica.domain.exception.EntidadeUnprocessableException;
 import br.com.devsombrero.logistica.domain.exception.RequisicaoInvalidaException;
 import br.com.devsombrero.logistica.domain.model.Entrega;
+import br.com.devsombrero.logistica.domain.model.Pedido;
 import br.com.devsombrero.logistica.domain.model.Veiculo;
 import org.springframework.stereotype.Component;
 
@@ -18,15 +20,18 @@ public class IniciarEntregaUseCase implements IniciarEntregaInputPort {
 
     private final EntregaPersistenceOutputPort entregaPersistenceOutputPort;
     private final VeiculoPersistenceOutputPort veiculoPersistenceOutputPort;
+    private final PedidoPersistenceOutputPort pedidoPersistenceOutputPort;
     private final LoggerOutputPort logger;
 
     public IniciarEntregaUseCase(
             final LoggerOutputPort logger,
             final EntregaPersistenceOutputPort entregaPersistenceOutputPort,
-            final VeiculoPersistenceOutputPort veiculoPersistenceOutputPort) {
+            final VeiculoPersistenceOutputPort veiculoPersistenceOutputPort,
+            final PedidoPersistenceOutputPort pedidoPersistenceOutputPort) {
         this.logger = logger;
         this.entregaPersistenceOutputPort = entregaPersistenceOutputPort;
         this.veiculoPersistenceOutputPort = veiculoPersistenceOutputPort;
+        this.pedidoPersistenceOutputPort = pedidoPersistenceOutputPort;
     }
 
     @Override
@@ -45,6 +50,8 @@ public class IniciarEntregaUseCase implements IniciarEntregaInputPort {
 
         Entrega entregaEmTransito = entregaAtual.iniciar();
 
+        validarPedido(entregaAtual.pedidoId());
+
         Veiculo veiculo = veiculoPersistenceOutputPort.buscarPorId(entregaAtual.veiculoId())
                 .orElseThrow(() -> new EntidadeNotFoundException(
                         "Veículo " + entregaAtual.veiculoId() + " não encontrado"));
@@ -60,5 +67,14 @@ public class IniciarEntregaUseCase implements IniciarEntregaInputPort {
         logger.info(getClass(), "Entrega " + id + " em trânsito");
 
         return RetornoEntrega.toResponse(salva);
+    }
+
+    private void validarPedido(String pedidoId) {
+        Pedido pedido = pedidoPersistenceOutputPort.buscarPorId(pedidoId)
+                .orElseThrow(() -> new EntidadeNotFoundException("Pedido " + pedidoId + " não encontrado"));
+
+        if (pedido.estaCancelado()) {
+            throw new EntidadeUnprocessableException("Pedido " + pedidoId + " está cancelado e não pode ser entregue");
+        }
     }
 }

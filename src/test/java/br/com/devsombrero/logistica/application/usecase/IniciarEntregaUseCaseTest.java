@@ -2,15 +2,18 @@ package br.com.devsombrero.logistica.application.usecase;
 
 import br.com.devsombrero.logistica.application.port.out.entrega.EntregaPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.logger.LoggerOutputPort;
+import br.com.devsombrero.logistica.application.port.out.pedido.PedidoPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.veiculo.VeiculoPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.usecase.entrega.IniciarEntregaUseCase;
 import br.com.devsombrero.logistica.domain.enumerator.StatusEntrega;
+import br.com.devsombrero.logistica.domain.enumerator.StatusPedido;
 import br.com.devsombrero.logistica.domain.enumerator.StatusVeiculo;
 import br.com.devsombrero.logistica.domain.exception.EntidadeNotFoundException;
 import br.com.devsombrero.logistica.domain.exception.EntidadeUnprocessableException;
 import br.com.devsombrero.logistica.domain.exception.RequisicaoInvalidaException;
 import br.com.devsombrero.logistica.domain.model.Entrega;
 import br.com.devsombrero.logistica.domain.model.Veiculo;
+import br.com.devsombrero.logistica.support.PedidoFixture;
 import br.com.devsombrero.logistica.support.VeiculoFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -43,14 +46,21 @@ class IniciarEntregaUseCaseTest {
     @Mock
     private VeiculoPersistenceOutputPort veiculoPersistence;
     @Mock
+    private PedidoPersistenceOutputPort pedidoPersistence;
+    @Mock
     private LoggerOutputPort logger;
 
     @InjectMocks
     private IniciarEntregaUseCase useCase;
 
+    private void entregaPronta() {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        when(pedidoPersistence.buscarPorId(PEDIDO_ID)).thenReturn(Optional.of(PedidoFixture.pedidoSalvo()));
+    }
+
     @Test
     void deveIniciarEntregaEColocarVeiculoEmUso() {
-        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        entregaPronta();
         when(veiculoPersistence.buscarPorId(VEICULO_ID)).thenReturn(Optional.of(VeiculoFixture.veiculoSalvo()));
         when(persistence.atualizar(eq(ID), any())).thenReturn(entrega(StatusEntrega.EM_TRANSITO));
 
@@ -93,7 +103,7 @@ class IniciarEntregaUseCaseTest {
 
     @Test
     void deveLancarQuandoVeiculoNaoEncontrado() {
-        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        entregaPronta();
         when(veiculoPersistence.buscarPorId(VEICULO_ID)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> useCase.iniciar(ID))
@@ -104,7 +114,7 @@ class IniciarEntregaUseCaseTest {
     @ParameterizedTest
     @EnumSource(value = StatusVeiculo.class, names = "DISPONIVEL", mode = EnumSource.Mode.EXCLUDE)
     void deveLancarQuandoVeiculoNaoDisponivel(StatusVeiculo status) {
-        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        entregaPronta();
         when(veiculoPersistence.buscarPorId(VEICULO_ID))
                 .thenReturn(Optional.of(VeiculoFixture.veiculoSalvo().comStatus(status)));
 
@@ -113,5 +123,29 @@ class IniciarEntregaUseCaseTest {
                 .hasMessage("Veículo " + VEICULO_ID + " não está disponível para iniciar a entrega");
         verify(persistence, never()).atualizar(anyString(), any());
         verify(veiculoPersistence, never()).atualizar(anyString(), any());
+    }
+
+    @Test
+    void deveLancarQuandoPedidoNaoEncontrado() {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        when(pedidoPersistence.buscarPorId(PEDIDO_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> useCase.iniciar(ID))
+                .isInstanceOf(EntidadeNotFoundException.class)
+                .hasMessage("Pedido " + PEDIDO_ID + " não encontrado");
+        verifyNoInteractions(veiculoPersistence);
+    }
+
+    @Test
+    void deveLancarQuandoPedidoCancelado() {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        when(pedidoPersistence.buscarPorId(PEDIDO_ID))
+                .thenReturn(Optional.of(PedidoFixture.pedido(StatusPedido.CANCELADO)));
+
+        assertThatThrownBy(() -> useCase.iniciar(ID))
+                .isInstanceOf(EntidadeUnprocessableException.class)
+                .hasMessage("Pedido " + PEDIDO_ID + " está cancelado e não pode ser entregue");
+        verifyNoInteractions(veiculoPersistence);
+        verify(persistence, never()).atualizar(anyString(), any());
     }
 }
