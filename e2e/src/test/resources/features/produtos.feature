@@ -39,6 +39,21 @@ Funcionalidade: Gestão de produtos
     E o SKU do produto não deve ter mudado
 
   @positivo
+  Cenário: Manter as dimensões ao atualizar parcialmente um produto
+    Dado que existe um produto cadastrado
+    Quando eu atualizar o nome do produto para "Produto E2E Atualizado"
+    Então o status da resposta deve ser 200
+    E as dimensões do produto não devem ter mudado
+
+  @positivo
+  Cenário: Atualizar somente a largura de um produto
+    Dado que existe um produto cadastrado
+    Quando eu atualizar a largura do produto para "42.5"
+    Então o status da resposta deve ser 200
+    E a largura do produto deve ser "42.5"
+    E o SKU do produto não deve ter mudado
+
+  @positivo
   Cenário: Excluir um produto
     Dado que existe um produto cadastrado
     Quando eu excluir o produto

@@ -13,6 +13,8 @@ import io.cucumber.java.pt.Quando;
 import java.math.BigDecimal;
 import java.util.Map;
 
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.equalTo;
 
 public class ProdutoSteps {
@@ -97,6 +99,15 @@ public class ProdutoSteps {
                 .patch("/v1/produtos/{id}"));
     }
 
+    @Quando("eu atualizar a largura do produto para {string}")
+    public void atualizarLargura(String largura) {
+        ctx.setResposta(Specs.requisicao()
+                .pathParam("id", ctx.id("produto"))
+                .body(Map.of("largura", new BigDecimal(largura)))
+                .when()
+                .patch("/v1/produtos/{id}"));
+    }
+
     @Quando("eu excluir o produto")
     public void excluir() {
         ctx.setResposta(Specs.requisicao()
@@ -117,6 +128,24 @@ public class ProdutoSteps {
     public void skuNaoMudou() {
         Produto produto = ctx.recuperar("produto");
         ctx.getResposta().then().body("sku", equalTo(produto.sku()));
+    }
+
+    @Entao("as dimensões do produto não devem ter mudado")
+    public void dimensoesNaoMudaram() {
+        Produto produto = ctx.recuperar("produto");
+        assertThat(numero("peso"), comparesEqualTo(produto.peso()));
+        assertThat(numero("altura"), comparesEqualTo(produto.altura()));
+        assertThat(numero("largura"), comparesEqualTo(produto.largura()));
+        assertThat(numero("comprimento"), comparesEqualTo(produto.comprimento()));
+    }
+
+    @Entao("a largura do produto deve ser {string}")
+    public void validarLargura(String largura) {
+        assertThat(numero("largura"), comparesEqualTo(new BigDecimal(largura)));
+    }
+
+    private BigDecimal numero(String campo) {
+        return new BigDecimal(ctx.getResposta().jsonPath().getString(campo));
     }
 
     private void cadastrar(Produto produto) {
