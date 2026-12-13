@@ -54,8 +54,12 @@ public class CancelarEntregaUseCase implements CancelarEntregaInputPort {
 
     private void liberarVeiculo(String veiculoId) {
         veiculoPersistenceOutputPort.buscarPorId(veiculoId).ifPresentOrElse(
-                veiculo -> veiculoPersistenceOutputPort.atualizar(
-                        veiculo.id(), veiculo.comStatus(StatusVeiculo.DISPONIVEL)),
+                veiculo -> {
+                    if (veiculo.status() == StatusVeiculo.EM_USO) {
+                        veiculoPersistenceOutputPort.atualizar(
+                                veiculo.id(), veiculo.comStatus(StatusVeiculo.DISPONIVEL));
+                    }
+                },
                 () -> logger.warn(getClass(), "Veículo " + veiculoId + " não encontrado para liberação"));
     }
 }

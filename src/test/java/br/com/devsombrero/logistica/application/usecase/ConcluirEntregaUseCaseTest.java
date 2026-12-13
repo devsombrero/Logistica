@@ -14,6 +14,7 @@ import br.com.devsombrero.logistica.support.VeiculoFixture;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
@@ -98,5 +99,18 @@ class ConcluirEntregaUseCaseTest {
         assertThatThrownBy(() -> useCase.concluir(ID)).isInstanceOf(EntidadeUnprocessableException.class);
         verify(persistence, never()).atualizar(anyString(), any());
         verifyNoInteractions(veiculoPersistence);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StatusVeiculo.class, names = {"MANUTENCAO", "INATIVO", "DISPONIVEL"})
+    void naoDeveAlterarVeiculoQueNaoEstaEmUso(StatusVeiculo status) {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entrega(StatusEntrega.EM_TRANSITO)));
+        when(persistence.atualizar(eq(ID), any())).thenReturn(entrega(StatusEntrega.EM_TRANSITO));
+        when(veiculoPersistence.buscarPorId(VEICULO_ID))
+                .thenReturn(Optional.of(VeiculoFixture.veiculoSalvo().comStatus(status)));
+
+        useCase.concluir(ID);
+
+        verify(veiculoPersistence, never()).atualizar(anyString(), any());
     }
 }
