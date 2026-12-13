@@ -2,10 +2,12 @@ package br.com.devsombrero.logistica.application.usecase;
 
 import br.com.devsombrero.logistica.application.port.out.entrega.EntregaPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.logger.LoggerOutputPort;
+import br.com.devsombrero.logistica.application.port.out.motorista.MotoristaPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.pedido.PedidoPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.port.out.veiculo.VeiculoPersistenceOutputPort;
 import br.com.devsombrero.logistica.application.usecase.entrega.IniciarEntregaUseCase;
 import br.com.devsombrero.logistica.domain.enumerator.StatusEntrega;
+import br.com.devsombrero.logistica.domain.enumerator.StatusMotorista;
 import br.com.devsombrero.logistica.domain.enumerator.StatusPedido;
 import br.com.devsombrero.logistica.domain.enumerator.StatusVeiculo;
 import br.com.devsombrero.logistica.domain.exception.EntidadeNotFoundException;
@@ -13,6 +15,7 @@ import br.com.devsombrero.logistica.domain.exception.EntidadeUnprocessableExcept
 import br.com.devsombrero.logistica.domain.exception.RequisicaoInvalidaException;
 import br.com.devsombrero.logistica.domain.model.Entrega;
 import br.com.devsombrero.logistica.domain.model.Veiculo;
+import br.com.devsombrero.logistica.support.MotoristaFixture;
 import br.com.devsombrero.logistica.support.PedidoFixture;
 import br.com.devsombrero.logistica.support.VeiculoFixture;
 import org.junit.jupiter.api.Test;
@@ -48,6 +51,8 @@ class IniciarEntregaUseCaseTest {
     @Mock
     private PedidoPersistenceOutputPort pedidoPersistence;
     @Mock
+    private MotoristaPersistenceOutputPort motoristaPersistence;
+    @Mock
     private LoggerOutputPort logger;
 
     @InjectMocks
@@ -56,6 +61,7 @@ class IniciarEntregaUseCaseTest {
     private void entregaPronta() {
         when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
         when(pedidoPersistence.buscarPorId(PEDIDO_ID)).thenReturn(Optional.of(PedidoFixture.pedidoSalvo()));
+        when(motoristaPersistence.buscarPorId(MOTORISTA_ID)).thenReturn(Optional.of(MotoristaFixture.motoristaSalvo()));
     }
 
     @Test
@@ -145,6 +151,33 @@ class IniciarEntregaUseCaseTest {
         assertThatThrownBy(() -> useCase.iniciar(ID))
                 .isInstanceOf(EntidadeUnprocessableException.class)
                 .hasMessage("Pedido " + PEDIDO_ID + " está cancelado e não pode ser entregue");
+        verifyNoInteractions(veiculoPersistence);
+        verify(persistence, never()).atualizar(anyString(), any());
+    }
+
+    @Test
+    void deveLancarQuandoMotoristaNaoEncontrado() {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        when(pedidoPersistence.buscarPorId(PEDIDO_ID)).thenReturn(Optional.of(PedidoFixture.pedidoSalvo()));
+        when(motoristaPersistence.buscarPorId(MOTORISTA_ID)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> useCase.iniciar(ID))
+                .isInstanceOf(EntidadeNotFoundException.class)
+                .hasMessage("Motorista " + MOTORISTA_ID + " não encontrado");
+        verifyNoInteractions(veiculoPersistence);
+    }
+
+    @ParameterizedTest
+    @EnumSource(value = StatusMotorista.class, names = "ATIVO", mode = EnumSource.Mode.EXCLUDE)
+    void deveLancarQuandoMotoristaNaoAtivo(StatusMotorista status) {
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(entregaSalva()));
+        when(pedidoPersistence.buscarPorId(PEDIDO_ID)).thenReturn(Optional.of(PedidoFixture.pedidoSalvo()));
+        when(motoristaPersistence.buscarPorId(MOTORISTA_ID))
+                .thenReturn(Optional.of(CadastrarEntregaUseCaseTest.motorista(status)));
+
+        assertThatThrownBy(() -> useCase.iniciar(ID))
+                .isInstanceOf(EntidadeUnprocessableException.class)
+                .hasMessage("Motorista " + MOTORISTA_ID + " não está ativo para realizar entregas");
         verifyNoInteractions(veiculoPersistence);
         verify(persistence, never()).atualizar(anyString(), any());
     }
