@@ -50,7 +50,7 @@ class AtualizarProdutoUseCaseTest {
 
     @Test
     void deveAtualizarSemSkuSemVerificarDuplicidade() {
-        Produto semSku = new Produto(null, "Notebook Atualizado", null, null, null, null, null);
+        Produto semSku = new Produto(null, "Notebook Atualizado", null, null, null, null, null, null);
         when(persistence.buscarPorId(ID)).thenReturn(Optional.of(ProdutoFixture.produtoSalvo()));
         when(persistence.atualizar(ID, semSku)).thenReturn(ProdutoFixture.produtoSalvo());
 

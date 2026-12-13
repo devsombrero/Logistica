@@ -31,6 +31,7 @@ class ProdutoDocumentTest {
                 "  ",
                 new BigDecimal("2.00"),
                 null,
+                new BigDecimal("35.00"),
                 new BigDecimal("50.00"),
                 null
         );
@@ -43,6 +44,7 @@ class ProdutoDocumentTest {
         assertThat(atualizado.descricao()).isEqualTo(original.descricao());
         assertThat(atualizado.peso()).isEqualTo(new BigDecimal("2.00"));
         assertThat(atualizado.altura()).isEqualTo(original.altura());
+        assertThat(atualizado.largura()).isEqualTo(new BigDecimal("35.00"));
         assertThat(atualizado.comprimento()).isEqualTo(new BigDecimal("50.00"));
         assertThat(atualizado.valor()).isEqualTo(original.valor());
         assertThat(atualizado.dataCriacao()).isEqualTo(original.dataCriacao());

@@ -63,6 +63,6 @@ class ItemPedidoTest {
     private static Produto produtoComValor(BigDecimal valor) {
         Produto base = ProdutoFixture.produtoSalvo();
         return new Produto(base.id(), base.sku(), base.nome(), base.descricao(), base.peso(),
-                base.altura(), base.comprimento(), valor, base.dataCriacao(), base.dataAtualizacao());
+                base.altura(), base.largura(), base.comprimento(), valor, base.dataCriacao(), base.dataAtualizacao());
     }
 }

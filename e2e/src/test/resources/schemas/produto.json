@@ -2,7 +2,7 @@
   "$schema": "http://json-schema.org/draft-04/schema#",
   "title": "Produto",
   "type": "object",
-  "required": ["id", "sku", "nome", "descricao", "peso", "altura", "comprimento", "valor"],
+  "required": ["id", "sku", "nome", "descricao", "peso", "altura", "largura", "comprimento", "valor"],
   "properties": {
     "id": { "type": "string", "minLength": 1 },
     "sku": { "type": "string", "minLength": 1 },
@@ -10,6 +10,7 @@
     "descricao": { "type": "string" },
     "peso": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
     "altura": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+    "largura": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
     "comprimento": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
     "valor": { "type": "number", "minimum": 0, "exclusiveMinimum": true }
   },

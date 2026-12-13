@@ -105,7 +105,7 @@ class ProdutoPersistenceAdapterTest {
         when(repository.findById(ID)).thenReturn(Optional.of(document));
         when(repository.save(any(ProdutoDocument.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        Produto alteracao = new Produto(null, "Caixa grande", null, null, null, null, new BigDecimal("29.90"));
+        Produto alteracao = new Produto(null, "Caixa grande", null, null, null, null, null, new BigDecimal("29.90"));
         Produto atualizado = adapter.atualizar(ID, alteracao);
 
         assertThat(atualizado.nome()).isEqualTo("Caixa grande");

@@ -92,20 +92,21 @@ class ProdutoControllerTest {
 
     @Test
     void cadastrarComCamposInvalidosDeveRetornar400ComDetalhes() throws Exception {
-        String body = ProdutoFixture.json("", " ", "", null, "0", "-1", null);
+        String body = ProdutoFixture.json("", " ", "", null, "0", null, "-1", null);
 
         mockMvc.perform(post(URL)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(body))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.mensagem").value("Erro de validação dos campos da requisição"))
-                .andExpect(jsonPath("$.detalhes", hasSize(7)))
+                .andExpect(jsonPath("$.detalhes", hasSize(8)))
                 .andExpect(jsonPath("$.detalhes", hasItems(
                         "sku: SKU é obrigatório",
                         "nome: Nome é obrigatório",
                         "descricao: Descrição é obrigatória",
                         "peso: Peso é obrigatório",
                         "altura: Altura deve ser maior que zero",
+                        "largura: Largura é obrigatória",
                         "comprimento: Comprimento deve ser maior que zero",
                         "valor: Valor é obrigatório"
                 )));

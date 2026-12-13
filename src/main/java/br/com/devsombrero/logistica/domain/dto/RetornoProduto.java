@@ -9,6 +9,7 @@ public record RetornoProduto(
         String descricao,
         BigDecimal peso,
         BigDecimal altura,
+        BigDecimal largura,
         BigDecimal comprimento,
         BigDecimal valor
 ) {

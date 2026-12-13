@@ -10,6 +10,7 @@ public record Produto(
         String descricao,
         BigDecimal peso,
         BigDecimal altura,
+        BigDecimal largura,
         BigDecimal comprimento,
         BigDecimal valor,
         LocalDateTime dataCriacao,
@@ -22,6 +23,7 @@ public record Produto(
             String descricao,
             BigDecimal peso,
             BigDecimal altura,
+            BigDecimal largura,
             BigDecimal comprimento,
             BigDecimal valor
     ) {
@@ -32,6 +34,7 @@ public record Produto(
                 descricao,
                 peso,
                 altura,
+                largura,
                 comprimento,
                 valor,
                 null,

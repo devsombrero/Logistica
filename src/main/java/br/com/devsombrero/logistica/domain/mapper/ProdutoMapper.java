@@ -12,6 +12,7 @@ public final class ProdutoMapper {
                 produto.descricao(),
                 produto.peso(),
                 produto.altura(),
+                produto.largura(),
                 produto.comprimento(),
                 produto.valor()
         );
