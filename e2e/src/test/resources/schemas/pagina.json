@@ -1,0 +1,14 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Pagina",
+  "type": "object",
+  "required": ["conteudo", "paginaAtual", "tamanhoPagina", "totalPaginas", "totalElementos"],
+  "properties": {
+    "conteudo": { "type": "array" },
+    "paginaAtual": { "type": "integer", "minimum": 0 },
+    "tamanhoPagina": { "type": "integer", "minimum": 1 },
+    "totalPaginas": { "type": "integer", "minimum": 0 },
+    "totalElementos": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}

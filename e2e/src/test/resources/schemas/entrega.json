@@ -1,0 +1,20 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Entrega",
+  "type": "object",
+  "required": ["id", "pedidoId", "motoristaId", "veiculoId", "enderecoEntrega", "cidade", "estado", "status"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "pedidoId": { "type": "string", "minLength": 1 },
+    "motoristaId": { "type": "string", "minLength": 1 },
+    "veiculoId": { "type": "string", "minLength": 1 },
+    "enderecoEntrega": { "type": "string" },
+    "cidade": { "type": "string" },
+    "estado": { "type": "string", "minLength": 2, "maxLength": 2 },
+    "dataSaida": { "type": ["string", "null"] },
+    "dataEntrega": { "type": ["string", "null"] },
+    "status": { "enum": ["AGUARDANDO", "EM_TRANSITO", "ENTREGUE", "CANCELADA"] },
+    "observacao": { "type": ["string", "null"] }
+  },
+  "additionalProperties": false
+}

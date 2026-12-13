@@ -27,6 +27,7 @@ sempre coerentes entre si.
 - [Endpoints REST](#endpoints-rest)
 - [Regras de negócio](#regras-de-negócio)
 - [Desenvolvimento](#desenvolvimento)
+- [Testes de API (E2E)](#testes-de-api-e2e)
 
 ## Destaques
 
@@ -219,3 +220,15 @@ docker compose -f database/docker-compose.yml up -d   # MongoDB na porta 27018 c
 | Testes unitários                        | `./mvnw test`         |
 | Testes, integração e cobertura (JaCoCo) | `./mvnw verify`       |
 | Gerar o pacote                          | `./mvnw package`      |
+
+## Testes de API (E2E)
+
+A pasta [`e2e`](e2e/README.md) contém a suíte de testes ponta a ponta com REST Assured e Cucumber,
+com cenários em português para todos os recursos. Com a API rodando:
+
+```bash
+cd e2e
+mvn test
+```
+
+O workflow `.github/workflows/testes-api.yml` executa a suíte a cada pull request e publica o relatório.
