@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Veiculo",
+  "type": "object",
+  "required": ["id", "placa", "modelo", "marca", "capacidadeCarga", "status"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "placa": { "type": "string", "minLength": 1 },
+    "modelo": { "type": "string" },
+    "marca": { "type": "string" },
+    "capacidadeCarga": { "type": "number", "minimum": 0, "exclusiveMinimum": true },
+    "status": { "enum": ["DISPONIVEL", "EM_USO", "MANUTENCAO", "INATIVO"] }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Cliente",
+  "type": "object",
+  "required": ["id", "nome", "documento", "telefone", "email", "endereco", "cidade", "estado"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "nome": { "type": "string", "minLength": 1 },
+    "documento": { "type": "string", "minLength": 1 },
+    "telefone": { "type": "string", "minLength": 1 },
+    "email": { "type": "string", "pattern": "^.+@.+$" },
+    "endereco": { "type": "string" },
+    "cidade": { "type": "string" },
+    "estado": { "type": "string" }
+  },
+  "additionalProperties": false
+}

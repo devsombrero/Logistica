@@ -1,0 +1,63 @@
+name: Testes de API
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  e2e:
+    name: E2E com REST Assured e Cucumber
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Baixar o código
+        uses: actions/checkout@v4
+
+      - name: Instalar o Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Subir o MongoDB com os dados de exemplo
+        run: docker compose -f database/docker-compose.yml up -d
+
+      - name: Empacotar a API
+        run: |
+          chmod +x mvnw
+          ./mvnw -B -DskipTests package
+
+      - name: Iniciar a API
+        run: |
+          nohup java -jar target/logistica-*.jar > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf http://localhost:8080/v3/api-docs > /dev/null; then
+              echo "API disponível"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "A API não subiu a tempo"
+          cat api.log
+          exit 1
+
+      - name: Rodar os testes de API
+        working-directory: e2e
+        run: mvn -B test -Dcucumber.filter.tags="not @wip"
+        env:
+          API_URL: http://localhost:8080
+
+      - name: Publicar o relatório
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-cucumber
+          path: |
+            e2e/target/cucumber-report.html
+            e2e/target/cucumber.json
+            e2e/target/cucumber.xml
+            api.log

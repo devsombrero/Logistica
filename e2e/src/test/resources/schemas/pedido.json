@@ -1,0 +1,31 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "Pedido",
+  "type": "object",
+  "required": ["id", "clienteId", "dataPedido", "valorTotal", "statusPedido", "itens"],
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "clienteId": { "type": "string", "minLength": 1 },
+    "dataPedido": { "type": "string" },
+    "valorTotal": { "type": "number", "minimum": 0 },
+    "statusPedido": { "enum": ["PENDENTE", "APROVADO", "EM_SEPARACAO", "ENVIADO", "CONCLUIDO", "CANCELADO"] },
+    "observacao": { "type": ["string", "null"] },
+    "itens": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["produtoId", "nomeProduto", "quantidade", "valorUnitario", "subTotal"],
+        "properties": {
+          "produtoId": { "type": "string" },
+          "nomeProduto": { "type": "string" },
+          "quantidade": { "type": "integer", "minimum": 1 },
+          "valorUnitario": { "type": "number" },
+          "subTotal": { "type": "number" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
