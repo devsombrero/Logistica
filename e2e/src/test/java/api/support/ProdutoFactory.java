@@ -15,6 +15,7 @@ public final class ProdutoFactory {
                 "Produto criado pelos testes de API",
                 new BigDecimal("1.50"),
                 new BigDecimal("20"),
+                new BigDecimal("25"),
                 new BigDecimal("30"),
                 valor);
     }
@@ -26,6 +27,6 @@ public final class ProdutoFactory {
     public static Produto comSku(String sku) {
         Produto base = valido();
         return new Produto(sku, base.nome(), base.descricao(), base.peso(),
-                base.altura(), base.comprimento(), base.valor());
+                base.altura(), base.largura(), base.comprimento(), base.valor());
     }
 }

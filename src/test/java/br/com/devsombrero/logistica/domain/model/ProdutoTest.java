@@ -11,7 +11,7 @@ class ProdutoTest {
     @Test
     void construtorSemIdDeveDeixarIdEDatasNulos() {
         Produto produto = new Produto("SKU", "Nome", "Desc",
-                BigDecimal.ONE, BigDecimal.TWO, BigDecimal.TEN, BigDecimal.ONE);
+                BigDecimal.ONE, BigDecimal.TWO, new BigDecimal("3"), BigDecimal.TEN, BigDecimal.ONE);
 
         assertThat(produto.id()).isNull();
         assertThat(produto.dataCriacao()).isNull();
@@ -21,6 +21,7 @@ class ProdutoTest {
         assertThat(produto.descricao()).isEqualTo("Desc");
         assertThat(produto.peso()).isEqualTo(BigDecimal.ONE);
         assertThat(produto.altura()).isEqualTo(BigDecimal.TWO);
+        assertThat(produto.largura()).isEqualTo(new BigDecimal("3"));
         assertThat(produto.comprimento()).isEqualTo(BigDecimal.TEN);
         assertThat(produto.valor()).isEqualTo(BigDecimal.ONE);
     }

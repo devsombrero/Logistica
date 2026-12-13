@@ -26,6 +26,10 @@ public record RequisicaoProduto(
         @Positive(message = "Altura deve ser maior que zero")
         BigDecimal altura,
 
+        @NotNull(message = "Largura é obrigatória")
+        @Positive(message = "Largura deve ser maior que zero")
+        BigDecimal largura,
+
         @NotNull(message = "Comprimento é obrigatório")
         @Positive(message = "Comprimento deve ser maior que zero")
         BigDecimal comprimento,
@@ -42,6 +46,7 @@ public record RequisicaoProduto(
                 descricao,
                 peso,
                 altura,
+                largura,
                 comprimento,
                 valor
         );

@@ -22,6 +22,7 @@ public final class ProdutoFixture {
                 "Caixa de papelão",
                 new BigDecimal("1.50"),
                 new BigDecimal("30.00"),
+                new BigDecimal("25.00"),
                 new BigDecimal("40.00"),
                 new BigDecimal("19.90")
         );
@@ -35,6 +36,7 @@ public final class ProdutoFixture {
                 "Caixa de papelão",
                 new BigDecimal("1.50"),
                 new BigDecimal("30.00"),
+                new BigDecimal("25.00"),
                 new BigDecimal("40.00"),
                 new BigDecimal("19.90"),
                 DATA,
@@ -50,13 +52,14 @@ public final class ProdutoFixture {
                 "Caixa de papelão",
                 new BigDecimal("1.50"),
                 new BigDecimal("30.00"),
+                new BigDecimal("25.00"),
                 new BigDecimal("40.00"),
                 new BigDecimal("19.90")
         );
     }
 
     public static String json(String sku, String nome, String descricao, String peso,
-                              String altura, String comprimento, String valor) {
+                              String altura, String largura, String comprimento, String valor) {
         return """
                 {
                   "sku": %s,
@@ -64,14 +67,15 @@ public final class ProdutoFixture {
                   "descricao": %s,
                   "peso": %s,
                   "altura": %s,
+                  "largura": %s,
                   "comprimento": %s,
                   "valor": %s
                 }
-                """.formatted(q(sku), q(nome), q(descricao), n(peso), n(altura), n(comprimento), n(valor));
+                """.formatted(q(sku), q(nome), q(descricao), n(peso), n(altura), n(largura), n(comprimento), n(valor));
     }
 
     public static String jsonValido() {
-        return json(SKU, "Caixa", "Caixa de papelão", "1.50", "30.00", "40.00", "19.90");
+        return json(SKU, "Caixa", "Caixa de papelão", "1.50", "30.00", "25.00", "40.00", "19.90");
     }
 
     private static String q(String valor) {
