@@ -38,7 +38,7 @@ public class AtualizarProdutoUseCase implements AtualizarProdutoInputPort {
                     );
                 });
 
-        if (produtoPersistenceOutputPort.existePorSkuEIdDiferente(
+        if (produto.sku() != null && produtoPersistenceOutputPort.existePorSkuEIdDiferente(
                 produto.sku(), id
         )) {
             logger.warn(getClass(), "Já existe outro produto cadastrado com este SKU");

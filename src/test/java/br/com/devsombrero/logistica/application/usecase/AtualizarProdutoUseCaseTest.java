@@ -49,6 +49,16 @@ class AtualizarProdutoUseCaseTest {
     }
 
     @Test
+    void deveAtualizarSemSkuSemVerificarDuplicidade() {
+        Produto semSku = new Produto(null, "Notebook Atualizado", null, null, null, null, null);
+        when(persistence.buscarPorId(ID)).thenReturn(Optional.of(ProdutoFixture.produtoSalvo()));
+        when(persistence.atualizar(ID, semSku)).thenReturn(ProdutoFixture.produtoSalvo());
+
+        assertThat(useCase.atualizar(ID, semSku)).isEqualTo(ProdutoFixture.retornoProduto());
+        verify(persistence, never()).existePorSkuEIdDiferente(any(), anyString());
+    }
+
+    @Test
     void deveLancarQuandoProdutoNaoExiste() {
         when(persistence.buscarPorId(ID)).thenReturn(Optional.empty());
 

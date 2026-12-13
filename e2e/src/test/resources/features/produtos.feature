@@ -30,9 +30,7 @@ Funcionalidade: Gestão de produtos
     E o campo "nome" deve ser "Produto E2E Atualizado"
     E o SKU do produto não deve ter mudado
 
-  # Hoje a API responde 422 "Já existe outro produto cadastrado com o SKU: null"
-  # quando o PATCH não envia o SKU. Remover @wip quando o comportamento for corrigido.
-  @positivo @bug @wip
+  @positivo
   Cenário: Atualizar parcialmente um produto sem enviar o SKU
     Dado que existe um produto cadastrado
     Quando eu atualizar o nome do produto para "Produto E2E Atualizado"
